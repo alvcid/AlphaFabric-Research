@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync --frozen --extra dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest --cov=alpha_fabric --cov-report=term --cov-report=xml
+      - run: uv run python tools/publication_guard.py
+      - run: uv build
+
+  container-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build --tag alpha-fabric-runner:0.1.0 --file containers/Dockerfile .
+      - name: Verify non-root, networkless, read-only execution
+        run: |
+          result="$(docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint python alpha-fabric-runner:0.1.0 /app/security_probe.py)"
+          echo "$result"
+          python -c 'import json,sys; r=json.loads(sys.argv[1]); assert r["uid"] != 0 and r["network_blocked"] and r["root_read_only"]' "$result"

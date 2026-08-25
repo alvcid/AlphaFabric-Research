@@ -1,0 +1,1 @@
+"""Strict persisted domain models."""

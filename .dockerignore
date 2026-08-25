@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+.coverage
+.mypy_cache
+.pytest_cache
+.ruff_cache
+artifacts
+build
+coverage.xml
+dist
+docs
+examples
+tests
+__pycache__
+*.pyc

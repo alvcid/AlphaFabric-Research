@@ -1,0 +1,8 @@
+seed: 20260825
+symbols: 120
+discovery_sessions: 160
+validation_sessions: 40
+holdout_sessions: 40
+embedded_effect: 0.003
+noise_scale: 0.01
+bootstrap_samples: 300
